@@ -46,5 +46,5 @@ stableStringify(v), sha256Hex(s)    // canonical encoding primitives
 ## Install
 
 ```sh
-npm install audittrail
+npm install verifiable-log
 ```

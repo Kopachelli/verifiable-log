@@ -1,5 +1,5 @@
 {
-  "name": "audit-chain",
+  "name": "audittrail",
   "version": "0.1.0",
   "description": "Append-only, hash-chained audit log. Every entry commits to its predecessor, so modifications, deletions, and reordering are detectable. Pluggable storage for agents, job workers, and compliance trails.",
   "keywords": [
@@ -37,7 +37,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Kopachelli/audit-chain.git"
+    "url": "git+https://github.com/Kopachelli/audittrail.git"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",

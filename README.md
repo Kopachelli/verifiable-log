@@ -46,5 +46,5 @@ stableStringify(v), sha256Hex(s)    // canonical encoding primitives
 ## Install
 
 ```sh
-npm install audit-chain
+npm install audittrail
 ```

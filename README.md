@@ -1,5 +1,7 @@
 # audit-chain
 
+[![npm](https://img.shields.io/npm/v/verifiable-log)](https://www.npmjs.com/package/verifiable-log) [![minzip](https://img.shields.io/bundlephobia/minzip/verifiable-log)](https://bundlephobia.com/package/verifiable-log) [![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](https://www.npmjs.com/package/verifiable-log?activeTab=dependencies)
+
 Append-only, hash-chained audit log. Every entry commits to its predecessor — modifications, deletions, and reordering are detectable. Zero dependencies.
 
 ```ts
@@ -49,3 +51,10 @@ stableStringify(v), sha256Hex(s)    // canonical encoding primitives
 ```sh
 npm install verifiable-log
 ```
+
+## Related packages
+
+- [effect-ledger](https://github.com/Kopachelli/effect-ledger) — exactly-once execution
+- [redact-log](https://github.com/Kopachelli/redact-log) — secret redaction
+
+All by the same author; zero dependencies, MIT.

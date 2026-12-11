@@ -25,6 +25,7 @@ Each entry is `{ seq, ts, data, prevHash, hash }` where `hash = SHA-256(seq | ts
 - **Serialized appends** — concurrent `append()` calls queue; the chain cannot fork.
 - **Pluggable storage** — implement `AuditStore` (`all()` + `append()`) for D1, Postgres, S3, SQLite. `MemoryAuditStore` for tests/dev.
 - **Crash-safe** — a failed append leaves the chain untouched; the next append links to the last *persisted* entry.
+- **O(1) appends** — the chain tail is cached after first load; appending never re-reads the full history (only `verify()` walks the chain, once).
 - **Resume** — construct a new `AuditChain` over a store pre-loaded with prior entries and it continues the sequence.
 
 ## Honest limits

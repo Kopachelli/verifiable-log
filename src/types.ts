@@ -21,6 +21,12 @@ export interface AuditStore {
   all(): Promise<AuditEntry[]>;
   /** Persist one fully-formed entry. Must not allow mutation of prior entries. */
   append(entry: AuditEntry): Promise<void>;
+  /**
+   * The highest-seq entry, or null when empty. Optional fast path: when
+   * present, the chain uses it instead of scanning all() on every append.
+   * Implement this — unindexed all() scans make appends O(n) each.
+   */
+  last?(): Promise<AuditEntry | null>;
 }
 
 export interface MemoryAuditStoreOptions {
@@ -37,6 +43,10 @@ export class MemoryAuditStore implements AuditStore {
 
   async all(): Promise<AuditEntry[]> {
     return [...this.entries];
+  }
+
+  async last(): Promise<AuditEntry | null> {
+    return this.entries.length ? this.entries[this.entries.length - 1] : null;
   }
 
   async append(entry: AuditEntry): Promise<void> {

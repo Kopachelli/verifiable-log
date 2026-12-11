@@ -112,3 +112,31 @@ test('hashEntry is deterministic regardless of key order', async () => {
   const h2 = await hashEntry({ ...e, data: { a: 2, b: 1 } });
   assert.equal(h1, h2);
 });
+
+test('appends do not rescan the store (tail cache)', async () => {
+  const store = new MemoryAuditStore();
+  let allCalls = 0;
+  const origAll = store.all.bind(store);
+  store.all = async () => { allCalls++; return origAll(); };
+  const chain = new AuditChain({ store });
+  for (let i = 0; i < 50; i++) await chain.append({ n: i });
+  // Before 0.2.0 every append called store.all() — 50 scans for 50 appends.
+  // Now: one discovery scan at most (zero when the store implements last()).
+  assert.equal(allCalls, 0);
+  assert.equal(store.length, 50);
+  const v = await chain.verify();
+  assert.equal(v.ok, true);
+});
+
+test('chain over a pre-seeded store continues the sequence', async () => {
+  const first = new AuditChain({ store: new MemoryAuditStore() });
+  const e = await first.append({ n: 0 });
+  // Simulate reload: seed a new store with the persisted entries.
+  const store = new MemoryAuditStore({ entries: [e] });
+  const chain = new AuditChain({ store });
+  const e2 = await chain.append({ n: 1 });
+  assert.equal(e2.seq, 1);
+  assert.equal(e2.prevHash, e.hash);
+  const v = await chain.verify();
+  assert.equal(v.ok, true);
+});

@@ -25,10 +25,29 @@ export class AuditChain {
   private readonly store: AuditStore;
   private readonly now: () => number;
   private tailPromise: Promise<AuditEntry | null> = Promise.resolve(null);
+  /** Cached tail entry. undefined = not yet discovered from the store. */
+  private tailCache: AuditEntry | null | undefined;
 
   constructor(options: AuditChainOptions) {
     this.store = options.store;
     this.now = options.now ?? Date.now;
+  }
+
+  /**
+   * Discover the current tail once, then trust the cache. Safe because
+   * appends are serialized through this instance — but it does assume this
+   * chain is the store's only writer. (Concurrent writers could already fork
+   * seq assignment; one writer per store is the documented model.)
+   */
+  private async tail(): Promise<AuditEntry | null> {
+    if (this.tailCache !== undefined) return this.tailCache;
+    if (this.store.last) {
+      this.tailCache = await this.store.last();
+    } else {
+      const all = await this.store.all();
+      this.tailCache = all.length ? all[all.length - 1] : null;
+    }
+    return this.tailCache;
   }
 
   /**
@@ -45,8 +64,7 @@ export class AuditChain {
   }
 
   private async appendInner<T>(data: T): Promise<AuditEntry<T>> {
-    const all = await this.store.all();
-    const prev = all.length ? all[all.length - 1] : null;
+    const prev = await this.tail();
     const seq = prev ? prev.seq + 1 : 0;
     const entry: AuditEntry<T> = {
       seq,
@@ -57,6 +75,7 @@ export class AuditChain {
     };
     entry.hash = await hashEntry(entry);
     await this.store.append(entry);
+    this.tailCache = entry;
     return entry;
   }
 
@@ -67,8 +86,8 @@ export class AuditChain {
 
   /** Current head hash, or GENESIS_HASH when empty. */
   async head(): Promise<string> {
-    const all = await this.store.all();
-    return all.length ? all[all.length - 1].hash : GENESIS_HASH;
+    const tail = await this.tail();
+    return tail ? tail.hash : GENESIS_HASH;
   }
 
   /**

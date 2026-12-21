@@ -1,11 +1,11 @@
-# audit-chain
+# verifiable-log
 
 [![npm](https://img.shields.io/npm/v/verifiable-log)](https://www.npmjs.com/package/verifiable-log) [![minzip](https://img.shields.io/bundlephobia/minzip/verifiable-log)](https://bundlephobia.com/package/verifiable-log) [![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)](https://www.npmjs.com/package/verifiable-log?activeTab=dependencies)
 
 Append-only, hash-chained audit log. Every entry commits to its predecessor — modifications, deletions, and reordering are detectable. Zero dependencies.
 
 ```ts
-import { AuditChain, MemoryAuditStore } from 'audit-chain';
+import { AuditChain, MemoryAuditStore } from 'verifiable-log';
 
 const chain = new AuditChain({ store: new MemoryAuditStore() });
 

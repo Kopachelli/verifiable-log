@@ -1,6 +1,6 @@
 {
   "name": "verifiable-log",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Append-only, hash-chained audit log. Every entry commits to its predecessor, so modifications, deletions, and reordering are detectable. Pluggable storage for agents, job workers, and compliance trails.",
   "keywords": [
     "audit-log",
